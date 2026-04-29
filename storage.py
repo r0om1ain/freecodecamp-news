@@ -29,3 +29,9 @@ def save_all(df):
     df.to_sql("articles", engine, if_exists="append", index=False)
 
     return {"csv": csv, "excel": xlsx, "parquet": parquet, "sqlite": SQLITE_PATH}
+
+def save_all_selenium(df):
+    d = today()
+    csv = PROCESSED_DIR / f"freecodecamp_articles_selenium_{d}.csv"
+
+    df.to_csv(csv, index=False, encoding="utf-8")

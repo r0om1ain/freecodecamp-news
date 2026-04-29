@@ -1,8 +1,8 @@
 import argparse
-from apscheduler.schedulers.blocking import BlockingScheduler
+#from apscheduler.schedulers.blocking import BlockingScheduler
 
 from scraper import scrape_articles_parallel, scrape_home_with_selenium
-from storage import keep_new, save_all
+from storage import keep_new, save_all,save_all_selenium
 from hdfs_utils import hdfs_available, upload_to_hdfs
 from utils import log_error
 
@@ -27,6 +27,8 @@ def run_pipeline():
             print("HDFS non disponible localement.")
 
         selenium_df = scrape_home_with_selenium()
+        save_all_selenium(selenium_df)
+        print("test")
         print(f"Liens détectés avec Selenium : {len(selenium_df)}")
         print(df_new[["title", "author", "publication_date", "word_count", "url"]].head())
         print(paths)

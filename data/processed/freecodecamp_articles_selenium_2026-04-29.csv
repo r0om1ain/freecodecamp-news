@@ -1,0 +1,107 @@
+selenium_title,selenium_url,selenium_scraped_at
+#Software Engineering,https://www.freecodecamp.org/news/tag/software-engineering/,2026-04-29T15:31:19
+How AI Changed the Economics of Writing Clean Code,https://www.freecodecamp.org/news/how-ai-changed-the-economics-of-writing-clean-code/,2026-04-29T15:31:19
+Aaron Yong,https://www.freecodecamp.org/news/author/aaronhsyong/,2026-04-29T15:31:19
+#STRIDE Threat Modeling,https://www.freecodecamp.org/news/tag/stride-threat-modeling/,2026-04-29T15:31:19
+How to Apply STRIDE Threat Modeling and SonarQube Analysis for Secure Software Development,https://www.freecodecamp.org/news/apply-stride-threat-modeling-and-sonarqube-analysis-for-secure-software-development/,2026-04-29T15:31:19
+Gopinath Karunanithi,https://www.freecodecamp.org/news/author/gopinathtts/,2026-04-29T15:31:19
+#OpenID Connect,https://www.freecodecamp.org/news/tag/openid-connect/,2026-04-29T15:31:19
+How to Set Up OpenID Connect (OIDC) in GitHub Actions for AWS,https://www.freecodecamp.org/news/how-to-set-up-openid-connect-oidc-in-github-actions-for-aws/,2026-04-29T15:31:19
+Tolani Akintayo,https://www.freecodecamp.org/news/author/tolani-akintayo/,2026-04-29T15:31:19
+#JavaScript,https://www.freecodecamp.org/news/tag/javascript/,2026-04-29T15:31:19
+How to Split PDF Files in the Browser Using JavaScript (Step-by-Step),https://www.freecodecamp.org/news/split-pdf-files-using-javascript/,2026-04-29T15:31:19
+Bhavin Sheth,https://www.freecodecamp.org/news/author/allinonetools/,2026-04-29T15:31:19
+#llm,https://www.freecodecamp.org/news/tag/llm/,2026-04-29T15:31:19
+How to Build Your Own Language-Specific LLM [Full Handbook],https://www.freecodecamp.org/news/how-to-build-your-own-language-specific-llm-handbook/,2026-04-29T15:31:19
+Wisamul Haque,https://www.freecodecamp.org/news/author/Wisamulhaque/,2026-04-29T15:31:19
+#RAG,https://www.freecodecamp.org/news/tag/rag/,2026-04-29T15:31:19
+How to Build a Self-Learning RAG System with Knowledge Reflection,https://www.freecodecamp.org/news/how-to-build-a-self-learning-rag-system-with-knowledge-reflection/,2026-04-29T15:31:19
+Daniel Nwaneri,https://www.freecodecamp.org/news/author/dannwaneri/,2026-04-29T15:31:19
+#jaeger,https://www.freecodecamp.org/news/tag/jaeger/,2026-04-29T15:31:19
+How to Trace Multi-Agent AI Swarms with Jaeger v2,https://www.freecodecamp.org/news/multi-agent-ai-swarms-tracing/,2026-04-29T15:31:19
+Christopher Galliart,https://www.freecodecamp.org/news/author/hatmanstack/,2026-04-29T15:31:19
+#postmark,https://www.freecodecamp.org/news/tag/postmark/,2026-04-29T15:31:19
+How I Tested Malaysia's Open Data Portals with Plain English,https://www.freecodecamp.org/news/how-i-tested-malaysia-s-open-data-portals-with-plain-english/,2026-04-29T15:31:19
+Tech With RJ,https://www.freecodecamp.org/news/author/LeeRenJie/,2026-04-29T15:31:19
+#Jenkins,https://www.freecodecamp.org/news/tag/jenkins/,2026-04-29T15:31:19
+"How I Built a Production-Ready CI/CD Pipeline for a Monorepo-Based Microservices System with Jenkins, Docker Compose, and Traefik",https://www.freecodecamp.org/news/build-production-ready-ci-cd-pipeline-for-monorepo-based-microservices-system/,2026-04-29T15:31:19
+Md Tarikul Islam,https://www.freecodecamp.org/news/author/Tarikul001/,2026-04-29T15:31:19
+#infrastructure,https://www.freecodecamp.org/news/tag/infrastructure/,2026-04-29T15:31:19
+The Hidden Tax of Infrastructure: Why Your Team Shouldn’t Be Running It Anymore,https://www.freecodecamp.org/news/the-hidden-tax-of-infrastructure-why-your-team-shouldn-t-be-running-it-anymore/,2026-04-29T15:31:19
+Manish Shivanandhan,https://www.freecodecamp.org/news/author/manishshivanandhan/,2026-04-29T15:31:19
+#PaaS,https://www.freecodecamp.org/news/tag/paas/,2026-04-29T15:31:19
+From Metrics to Meaning: How PaaS Helps Developers Understand Production,https://www.freecodecamp.org/news/from-metrics-to-meaning-how-paas-helps-developers-understand-production/,2026-04-29T15:31:19
+#problem solving skills,https://www.freecodecamp.org/news/tag/problem-solving-skills/,2026-04-29T15:31:19
+From Symptoms to Root Cause: How to Use the 5 Whys Technique,https://www.freecodecamp.org/news/from-symptoms-to-root-cause-how-to-use-the-5-whys-technique/,2026-04-29T15:31:19
+Ashutosh Krishna,https://www.freecodecamp.org/news/author/ashutoshkrris/,2026-04-29T15:31:19
+#product experimentation,https://www.freecodecamp.org/news/tag/product-experimentation/,2026-04-29T15:31:19
+Product Experimentation for AI Rollouts: Why A/B Testing Breaks and How Difference-in-Differences in Python Fixes It,https://www.freecodecamp.org/news/why-ab-testing-breaks-in-ai-rollouts-and-how-to-fix-it/,2026-04-29T15:31:19
+Rudrendu Paul,https://www.freecodecamp.org/news/author/rudrendupaul/,2026-04-29T15:31:19
+#GPU,https://www.freecodecamp.org/news/tag/gpu/,2026-04-29T15:31:19
+How to Create a GPU-Optimized Machine Image with HashiCorp Packer on GCP,https://www.freecodecamp.org/news/how-to-create-a-gpu-optimized-machine-image-with-hashicorp-packer-on-gcp/,2026-04-29T15:31:19
+Rasheedat Atinuke Jamiu,https://www.freecodecamp.org/news/author/Rash_RAJ/,2026-04-29T15:31:19
+#Blender,https://www.freecodecamp.org/news/tag/blender/,2026-04-29T15:31:19
+3D Web Development with Blender and Three.js,https://www.freecodecamp.org/news/3d-web-development-with-blender-and-three-js/,2026-04-29T15:31:19
+Beau Carnes,https://www.freecodecamp.org/news/author/beaucarnes/,2026-04-29T15:31:19
+#GitHub,https://www.freecodecamp.org/news/tag/github/,2026-04-29T15:31:19
+"How to Fix a Failing GitHub PR: Debugging CI, Lint Errors, and Build Errors Step by Step",https://www.freecodecamp.org/news/how-to-fix-failing-github-pr-ci-lint-build-errors/,2026-04-29T15:31:19
+qacheampong,https://www.freecodecamp.org/news/author/queenslyexplains/,2026-04-29T15:31:19
+How to Merge PDF Files in the Browser Using JavaScript (Step-by-Step),https://www.freecodecamp.org/news/merge-pdf-files-using-javascript/,2026-04-29T15:31:19
+#TypeScript,https://www.freecodecamp.org/news/tag/typescript/,2026-04-29T15:31:19
+How to Handle Stripe Webhooks Reliably with Background Jobs,https://www.freecodecamp.org/news/stripe-webhooks-background-jobs/,2026-04-29T15:31:19
+Magnus Rødseth,https://www.freecodecamp.org/news/author/magnusrodseth/,2026-04-29T15:31:19
+#PHP,https://www.freecodecamp.org/news/tag/php/,2026-04-29T15:31:19
+How to Build an Automatic Knowledge Graph for Your Blog with PHP and JSON-LD,https://www.freecodecamp.org/news/build-automatic-knowledge-graph-php-json-ld/,2026-04-29T15:31:19
+Shinobis,https://www.freecodecamp.org/news/author/shinobis/,2026-04-29T15:31:19
+#networking,https://www.freecodecamp.org/news/tag/networking/,2026-04-29T15:31:19
+Understanding Proxies and Reverse Proxies: Your Gateway to Secure Networking,https://www.freecodecamp.org/news/understanding-proxies-and-reverse-proxies-your-gateway-to-secure-networking/,2026-04-29T15:31:19
+The Evolution of Nvidia Blackwell GPU Memory Architecture,https://www.freecodecamp.org/news/the-evolution-of-nvidia-blackwell-gpu-memory-architecture/,2026-04-29T15:31:19
+#PostgreSQL,https://www.freecodecamp.org/news/tag/postgresql/,2026-04-29T15:31:19
+"How to Use PostgreSQL as a Cache, Queue, and Search Engine",https://www.freecodecamp.org/news/how-to-use-postgresql-as-a-cache-queue-and-search-engine/,2026-04-29T15:31:19
+#AI,https://www.freecodecamp.org/news/tag/ai/,2026-04-29T15:31:19
+The New Definition of Software Engineering in the Age of AI,https://www.freecodecamp.org/news/the-new-definition-of-software-engineering-in-the-age-of-ai/,2026-04-29T15:31:19
+Tapas Adhikary,https://www.freecodecamp.org/news/author/atapas/,2026-04-29T15:31:19
+#automation,https://www.freecodecamp.org/news/tag/automation/,2026-04-29T15:31:19
+Reclaim Your Time – Master Automation with Zapier,https://www.freecodecamp.org/news/reclaim-your-time-master-automation-with-zapier/,2026-04-29T15:31:19
+#Go Language,https://www.freecodecamp.org/news/tag/go/,2026-04-29T15:31:19
+How to Create Dynamic Emails in Go with React Email,https://www.freecodecamp.org/news/how-to-create-dynamic-emails-in-go-with-react-email/,2026-04-29T15:31:19
+Orim Dominic Adah,https://www.freecodecamp.org/news/author/orimdominic/,2026-04-29T15:31:19
+REST APIs,https://www.freecodecamp.org/news/build-consume-and-document-a-rest-api/,2026-04-29T15:31:19
+Clean Code,https://www.freecodecamp.org/news/how-to-write-clean-code/,2026-04-29T15:31:19
+TypeScript,https://www.freecodecamp.org/news/learn-typescript-with-react-handbook/,2026-04-29T15:31:19
+JavaScript,https://www.freecodecamp.org/news/learn-javascript-for-beginners/,2026-04-29T15:31:19
+AI Chatbots,https://www.freecodecamp.org/news/how-to-build-an-ai-chatbot-with-redis-python-and-gpt/,2026-04-29T15:31:19
+Command Line,https://www.freecodecamp.org/news/command-line-for-beginners/,2026-04-29T15:31:19
+GraphQL APIs,https://www.freecodecamp.org/news/building-consuming-and-documenting-a-graphql-api/,2026-04-29T15:31:19
+CSS Transforms,https://www.freecodecamp.org/news/complete-guide-to-css-transform-functions-and-properties/,2026-04-29T15:31:19
+Access Control,https://www.freecodecamp.org/news/how-to-build-scalable-access-control-for-your-web-app/,2026-04-29T15:31:19
+REST API Design,https://www.freecodecamp.org/news/rest-api-design-best-practices-build-a-rest-api/,2026-04-29T15:31:19
+PHP,https://www.freecodecamp.org/news/the-php-handbook/,2026-04-29T15:31:19
+Java,https://www.freecodecamp.org/news/the-java-handbook/,2026-04-29T15:31:19
+Linux,https://www.freecodecamp.org/news/learn-linux-for-beginners-book-basic-to-advanced/,2026-04-29T15:31:19
+React,https://www.freecodecamp.org/news/react-for-beginners-handbook/,2026-04-29T15:31:19
+CI/CD,https://www.freecodecamp.org/news/learn-continuous-integration-delivery-and-deployment/,2026-04-29T15:31:19
+Docker,https://www.freecodecamp.org/news/the-docker-handbook/,2026-04-29T15:31:19
+Golang,https://www.freecodecamp.org/news/learn-golang-handbook/,2026-04-29T15:31:19
+Python,https://www.freecodecamp.org/news/the-python-handbook/,2026-04-29T15:31:19
+Node.js,https://www.freecodecamp.org/news/get-started-with-nodejs/,2026-04-29T15:31:19
+Todo APIs,https://www.freecodecamp.org/news/build-crud-operations-with-dotnet-core-handbook/,2026-04-29T15:31:19
+JavaScript Classes,https://www.freecodecamp.org/news/how-to-use-classes-in-javascript-handbook/,2026-04-29T15:31:19
+Front-End Libraries,https://www.freecodecamp.org/news/front-end-javascript-development-react-angular-vue-compared/,2026-04-29T15:31:19
+Express and Node.js,https://www.freecodecamp.org/news/the-express-handbook/,2026-04-29T15:31:19
+Python Code Examples,https://www.freecodecamp.org/news/python-code-examples-sample-script-coding-tutorial-for-beginners/,2026-04-29T15:31:19
+Clustering in Python,https://www.freecodecamp.org/news/clustering-in-python-a-machine-learning-handbook/,2026-04-29T15:31:19
+Software Architecture,https://www.freecodecamp.org/news/an-introduction-to-software-architecture-patterns/,2026-04-29T15:31:19
+Programming Fundamentals,https://www.freecodecamp.org/news/what-is-programming-tutorial-for-beginners/,2026-04-29T15:31:19
+Coding Career Preparation,https://www.freecodecamp.org/news/learn-to-code-book/,2026-04-29T15:31:19
+Full-Stack Developer Guide,https://www.freecodecamp.org/news/become-a-full-stack-developer-and-get-a-job/,2026-04-29T15:31:19
+Python for JavaScript Devs,https://www.freecodecamp.org/news/learn-python-for-javascript-developers-handbook/,2026-04-29T15:31:19
+About,https://www.freecodecamp.org/news/about/,2026-04-29T15:31:19
+Shop,https://www.freecodecamp.org/news/shop/,2026-04-29T15:31:19
+Support,https://www.freecodecamp.org/news/support/,2026-04-29T15:31:19
+Sponsors,https://www.freecodecamp.org/news/sponsors/,2026-04-29T15:31:19
+Academic Honesty,https://www.freecodecamp.org/news/academic-honesty-policy/,2026-04-29T15:31:19
+Code of Conduct,https://www.freecodecamp.org/news/code-of-conduct/,2026-04-29T15:31:19
+Privacy Policy,https://www.freecodecamp.org/news/privacy-policy/,2026-04-29T15:31:19
+Terms of Service,https://www.freecodecamp.org/news/terms-of-service/,2026-04-29T15:31:19
+Copyright Policy,https://www.freecodecamp.org/news/copyright-policy/,2026-04-29T15:31:19

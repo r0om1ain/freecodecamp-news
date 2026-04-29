@@ -39,61 +39,105 @@ Once you understand this pattern, you can extend it further to build more advanc
 And that’s where things start getting really interesting.
 Founder of AllInOneTools.net — building simple, free, no-login web tools that solve everyday problems. I focus on practical tools, SEO, productivity, and shipping useful software in public. Writing from real experience while building and growing AllInOneTools.
 If you read this far, thank the author to show them you care. Say Thanks
-Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#JavaScript,940,4.7,2026-04-29T12:38:15
-How to Build a Self-Learning RAG System with Knowledge Reflection,https://www.freecodecamp.org/news/how-to-build-a-self-learning-rag-system-with-knowledge-reflection/,"Fri, 24 Apr 2026 20:52:49 +0000",69ebd821b463d4844c4f97e5,"RAG, cloudflare, TypeScript, AI, webdev",freeCodeCamp RSS,Daniel Nwaneri,"Every RAG system I've seen — including the one I wrote a handbook about on this site — has the same fundamental problem.
-You ingest 500 documents. You ask a question. The system retrieves the three most similar chunks and hands them to the LLM. Repeat for the next query.
-The system knows exactly as much as it did on day one. It's a library that never builds a card catalog, never cross-references its own shelves, never notices that three of its books are saying contradictory things.
-That's what I set out to fix with a knowledge reflection layer. After every ingest, the system finds semantically related documents already in the index and asks an LLM to synthesise what's new, how it connects, and what gap remains. That synthesis gets embedded, stored, and boosted in search results.
-The knowledge base gets smarter as you add more documents — not just bigger.
-This tutorial shows you exactly how to build it.
-In this tutorial, you'll build a post-ingest reflection pipeline that:
-Fires automatically after every document ingest
-Finds the most semantically related documents already in the index
-Asks Kimi K2.5 to synthesise a three-sentence insight linking the new document to existing knowledge
-Stores that reflection with doc_type=reflection and a 1.5× ranking boost in search results
-Consolidates reflections into summaries every three ingests
-By the end, searching your knowledge base will surface both raw document chunks and reflection artifacts the system wrote on ingest.
-Node.js v18+ and Wrangler CLI installed ( npm install -g wrangler )
-No external API keys. Everything runs on Cloudflare's infrastructure.
-If you have already built the RAG system from my freeCodeCamp handbook , skip this section — your system is ready for the reflection layer.
-If you're starting fresh, this section gets you to a working base in about 15 minutes.
-Choose: Hello World example → TypeScript → No deploy yet.
-Replace src/index.ts with this minimal working system:
-If you get a grounded answer back, the base system is working. The next sections add the reflection layer on top of this foundation.
-Standard RAG retrieval is stateless. Every query goes in cold. The system has no memory of what it found before, no synthesis of what it learned across documents, and no growing understanding of what questions remain unanswered.
-Imagine you've ingested 200 documents about your product. Twelve of them touch on a pricing decision made last year. No single one has the full picture — it's distributed across quarterly reports, meeting notes, an internal Slack export, a few Notion pages.
-A user asks: ""Why did we change our pricing structure?""
-Standard RAG retrieves the three most similar chunks. If those three chunks collectively have the answer, great. If they don't — if the real answer requires synthesising across those twelve documents — the system has no mechanism for that. It returns fragments. The LLM makes its best guess.
-The reflection layer addresses this directly. When the twelfth pricing document gets ingested, the system finds the eleven related documents, synthesises what connects them, and stores that synthesis as a retrievable artifact. The answer to ""why did we change our pricing structure"" exists in the index before anyone asks the question.
-Not smarter retrieval — smarter indexing.
-The reflection layer needs two new fields in your D1 documents table. Run this migration:
-doc_type distinguishes raw documents ( raw ), single-document reflections ( reflection ), and consolidated multi-reflection summaries ( summary ). You'll use this field to filter — exposing only reflections to users who want the distilled view, or excluding them for users who want raw source chunks.
-Create src/engines/reflection.ts . This is the core of the layer.
-First, the semantic threshold ( score > 0.65 ) matters. Too low and you're synthesising unrelated documents. Too high and you're rarely finding connections. 0.65 works well with bge-small . You can bump it to 0.72 with qwen3-0.6b (1024d) where scores cluster higher.
-The prompt structure is deliberate. Three sentences, each doing a specific job: what's new, how it connects, what remains. This keeps reflections useful for retrieval. A freeform synthesis prompt produces beautiful prose that doesn't retrieve well. This structure produces retrievable artifacts.
-As reflections accumulate, they need their own synthesis layer — otherwise you're adding noise at a higher abstraction level.
-Summaries get a 1.2× multiplier on top of the base reflection boost. In search results, a summary synthesising twelve related documents should rank above any single document chunk on broad conceptual queries. On specific factual queries, the raw chunks will score higher. The ranking sorts itself.
-The reflection runs as a background job. It doesn't block the ingest response — that would add 2–3 seconds to every ingest call.
-In your src/handlers/ingest.ts , after you've stored the document:
-ctx.waitUntil() is the Cloudflare Workers primitive for background work. The response returns immediately. The reflection runs after. The ingest API stays fast.
-The .catch() is important. A failed reflection should never fail an ingest. Raw documents are the source of truth. Reflections are derived value — useful, but not critical path.
-Add the reflection boost to your ranking logic in src/engines/hybrid.ts . After RRF fusion and before returning results:
-This is a post-fusion boost, not a pre-fusion rerank. The reasoning: apply RRF across all results first, so reflections earn their place on raw relevance before getting boosted. A reflection that would not rank in the top 20 on raw similarity shouldn't appear just because it has a boost multiplier.
-Your search endpoint should accept a doc_type filter so callers can control what they see:
-The default (no filter) is the most useful. Let the boost do its job. Restrict to raw when you need citations. Restrict to reflections when you want the synthesised view.
-At 200 documents, the difference becomes noticeable. Queries that previously returned five fragmented chunks now surface a reflection that already synthesised those chunks. Broad conceptual queries — ""what do we know about X?"" — start returning genuinely useful summaries instead of just the most-similar individual paragraph.
-At 2,000 documents, the reflection layer is the most valuable part of the system. The raw chunks answer specific factual questions. The reflections and summaries answer conceptual questions that could not be answered from any single document. The system has learned something no individual document contains.
-One failure mode worth knowing: if your embedding model has poor semantic clustering — old bge-small at 384d with mixed-domain documents — the related-documents retrieval step will surface weak connections and produce shallow reflections. The 0.65 threshold filters most of this out, but if you're seeing reflections that seem off-topic, your embeddings are the first thing to check.
-Then ingest a few documents and watch what happens:
-Reflections won't appear until there are related documents to synthesise. Ingest at least three documents on similar topics before expecting to see them.
-The reflection layer as described here fires after every ingest. That's expensive at high ingest volume: if you're batch-importing 10,000 documents, you don't want 10,000 individual reflection calls.
-For bulk ingestion, gate it: call reflect() only when a document's similarity search returns a match above 0.8, or batch-run reflection after the bulk import completes. The POST /ingest/batch endpoint in the full repo does this.
-The second thing worth building: surfacing reflections in your UI with a visual distinction. A search result that's a reflection should look different from a raw chunk. In the dashboard included in the repo, reflections render with a 💡 badge and a ""synthesised from N documents"" note.
-Full source at github.com/dannwaneri/vectorize-mcp-worker — reflection engine, consolidation, batch ingest, dashboard, OpenAPI spec.
-The codebase is TypeScript, deploys with a single wrangler deploy , runs for roughly $1–5/month at 10,000 queries/day.
-Full-stack developer from Port Harcourt, Nigeria, specializing in edge computing and AI integration. I write comprehensive, production-focused tutorials based on real-world experience — sharing not just what works, but what fails and why. My articles include complete working code, actual performance metrics, and lessons learned from running systems at scale. Passionate about Cloudflare Workers, RAG systems, serverless architecture, and building cost-effective solutions that scale globally. Freelance Cloudflare Workers specialist available on Upwork. View my Upwork profile → https://www.upwork.com/freelancers/~01d5946abaa558d9aa
+Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#JavaScript,940,4.7,2026-04-29T15:31:07
+How I Tested Malaysia's Open Data Portals with Plain English,https://www.freecodecamp.org/news/how-i-tested-malaysia-s-open-data-portals-with-plain-english/,"Thu, 23 Apr 2026 23:37:22 +0000",69eaad32904b915438ce46f9,"postmark, playwright, Testing, automation testing, breakingappshackathon",freeCodeCamp RSS,Tech With RJ,"Most end-to-end test suites drive a real browser and click through an app like a user. They check whether a page renders and whether elements appear.
+But they don't check whether the numbers on those elements are correct. A data-pipeline bug that shows Malaysia's population as 3.4 million instead of the real 34 million slips past every selector test in the suite.
+The element still exists. A number still renders. The page still looks right. But the bug ships and sits there until a human notices.
+I work as a full-stack engineer. Writing end-to-end (E2E) tests with Playwright and unit tests with Jest is part of my day job. I also use Playwright MCP , the bridge between AI assistants like Claude and a running browser, when I need to generate first-draft test code or debug a flow.
+None of that tooling closes the maintenance tax on selector-based suites. Every E2E suite I keep alive at work accumulates data-testid selectors, waitForSelector calls, and tests that break because someone renamed a button.
+Bug0's Breaking Apps Hackathon gave me a pretext to try something different. Over a weekend, I built an automated regression suite for Malaysia's three public open data portals, data.gov.my , OpenDOSM , and KKMNow , using Passmark , Bug0's open-source AI-driven Playwright library.
+The tests are written in plain English. Two AI models verify each assertion. A third arbitrates disagreements.
+How to write an E2E test that checks whether a dashboard's numbers are correct, not only whether the page renders
+A specific assertion pattern (range-bounded KPIs) that catches an entire class of data-pipeline bug that selector tests miss, with working examples ready to copy
+A cross-field math assertion that takes one sentence in Passmark and around a hundred lines of code without it
+How Passmark's own failure explanations became my debugging loop (the single biggest shift in how I'll write E2E tests going forward)
+The real limits: a 14% cache-hit rate, a dependency on OpenRouter, and what two-model voting fails to catch
+The Two Specs That Still Fail Are the Most Interesting
+What It Cost, and Why Cache Rate Is Cost Rate
+The hackathon suggested targets like Vercel Commerce, Cal.com, and Hashnode. These all would've been solid picks.
+But I wanted to test something local and closer to my day-to-day work instead. I also wanted a data-heavy site where the numbers on screen have to be accurate, as I work with numbers too on a daily basis.
+Malaysia has three public open-data portals:
+data.gov.my , run by MAMPU, the government's digital transformation agency
+OpenDOSM , run by the Department of Statistics
+They're public, no authentication required, with documented APIs. Seemed like a good fit for an automated test suite. The data on them is what Malaysians use every day, so accuracy isn't optional.
+Passmark is a Playwright library where the tests read like specs. Here's an example:
+There are no selectors, no data-testid , and no page.locator() . The assertion expresses what I care about, in the words I would use with a colleague.
+On the first run, an AI agent drives the page and caches the resolved Playwright action to Redis. Every run after that replays at native Playwright speed with zero model calls.
+When the UI changes and a cached action fails, the AI re-engages only for that step. Two assertion models (Claude and Gemini) vote. A third model arbitrates disagreements.
+Range-bounded assertions were the first shape of test I wrote, and the one I came back to most across the suite.
+The idea is straightforward: check that a number on the page falls inside a sensible range, not that a specific element exists.
+The image below is the Playwright report from the population spec, with all four range-bounded assertions passing.
+The range-bounded population test is the one that shows Passmark's real value.
+Traditional Playwright asserts DOM structure. It confirms that an element with class kpi-total contains the text 34.2 million . That tells you the page rendered, not whether the number makes sense.
+A bug that shows Malaysia's population as 3.42 million sails past any selector test. The DOM is correct. The number renders. Nothing breaks in the conventional sense.
+Passmark reads the page, evaluates the claim, and fails because 3.42 million falls outside the sane range. Two models vote. A hallucination by one model alone produces no false pass.
+Voting defends against one model misreading the page. It doesn't defend against both models misreading the page the same way. If Claude and Gemini both parse ""32.4 million"" as ""3.24 million"" because of the same unusual spacing in the DOM, they agree, they vote pass, and the bug ships.
+The mitigation is assertion design. Write assertions that are hard to misread. A range check (""between 20 million and 40 million"") is harder for a model to get wrong than a prose check (""roughly 34 million""). Numerical bounds leave less room for interpretation than adjectives. The more your assertion looks like a unit test written in English, the less room the models have to disagree.
+Range-bounded assertions are a good first step. They catch ""is this number in the right ballpark?"" But they don't catch ""do these numbers agree with each other?""
+For that, you need cross-field math. If a dashboard shows a total population and a breakdown by gender, those two things are supposed to agree. Male plus female should equal total. Ethnicity breakdown percentages should sum to 100.
+Try writing that in vanilla Playwright. You need selectors for the headline number, selectors for the breakdown components, number parsing with a comma-aware regex, and a margin calculation. Seventy to a hundred lines of code to verify three invariants a primary school student would call obvious.
+The Passmark version is one spec. I ran it against Kawasanku's live country view. All three assertions passed in 1.4 minutes. Passmark's annotation, verbatim:
+""The headline total population figure 'Malaysia has a population of 32,447,385 people.' is visible, and 'Gender And Age Distribution' is shown, which implies a breakdown by sex (male, female) will be available.""
+Two models read the page, extract the numbers, do the arithmetic, and agree. When the dashboard changes layout in three months, the same assertion still works, because it never named a selector.
+This is the class of test I want running against every dashboard product that I touch. Financial totals matching their line items. Percentages that sum to 100. Inventory counts equal to the sum of warehouse locations. This rarely gets checked today, because writing the check by hand outweighs the perceived value of running it.
+Every passing spec after run 1 came from Passmark telling me, in plain English, why my assertion didn't match the page.
+For dataset-detail.spec.ts , I asserted ""an API usage snippet (curl or JS) is shown."" knowingly that the page is using Python and I wanted to see what the result was. Passmark replied:
+""The page contains API usage snippets, but they are specifically for Python using the requests library. There are no snippets provided in curl or JavaScript formats.""
+The page had snippets. I asked for the wrong languages. Fix: accept any language.
+For dashboard-population.spec.ts , I asserted ""a chart visualizing population by age or ethnicity is rendered."" Passmark replied:
+""The current page displays charts for vital statistics such as Live Births, Deaths, and Natural Increase over time, but there is no chart visualizing population specifically by age groups or ethnicity.""
+The charts are there. Not the slice I guessed. Fix: accept any chart about population.
+For kkmnow/hospital-utilisation.spec.ts , I asserted a ""headline bed-utilisation percentage."" Passmark replied:
+""While there are multiple bed-utilisation percentages listed in tables and rankings further down the page, there is no prominent, top-level headline KPI figure displaying the overall bed-utilisation percentage.""
+The numbers are there. I had asked for a layout the designers didn't build.
+This is the killer feature: Passmark's failure messages aren't stack traces. They're explanations. The AI read the page, compared it against my words, and pointed me at the fix. Nothing like a selector-based test throwing TimeoutError: waiting for locator .
+Once I saw the pattern, the loop became my main technique. Here's the procedure:
+Read the failure message word for word. Don't skim.
+Trust it as a description of what is on the page. The AI has read the page. Your assertion has not.
+Rewrite the assertion so it matches what's on the page. Broaden, narrow, or restate.
+The discipline is to not argue with the tool. The page is what the page is. Your assertion is what is wrong. Every time I tried to ""fix"" the page (convinced my assertion was right and the site was broken), I lost some time. Every time I took the failure message at face value and rewrote, the test passed on the next run.
+This is the one of the changes in how I'll write E2E tests going forward. The feedback loop is the tool. Every failed assertion is a draft of the correct one.
+On catalogue-search.spec.ts , Claude voted fail (72% confidence) and Gemini voted pass (100% confidence) on the same assertion. I had written the assertion in a way that read two ways.
+Passmark escalated to an arbiter model through OpenRouter. The call came back with a 504 from Cloudflare. The arbiter never ran. The suite failed the spec.
+This is an honest limit, not a fluke. Any CI that runs Passmark depends on OpenRouter's availability. External gateway errors happen. My fix for the final run was a global retry wrapper around the OpenRouter call, and the 504 stopped being a problem in practice.
+If you bring this to production CI, plan for retries and treat OpenRouter outages as a first-class failure mode in your runbook.
+This failure taught me something about assertion design: my wording was ambiguous. Claude's reading was reasonable. Gemini's reading was reasonable. When you write tests in English, being precise about what you mean is part of writing a good test.
+On the KKMNow spec, I had waitUntil: ""A utilisation metric is visible"" . The page showed the section label ""Hospital Bed Utilisation (%)"" before the numbers finished loading. The wait step saw the label, decided the condition was met, and moved on. By the time the numbers rendered, the test had run out of time. Once the page was fully loaded, the range assertions would have passed on content.
+""The page displays multiple bed-utilisation percentages within the specified range (0% to 120%). For example, the ranked list shows Perlis at 93.1% and Melaka at 88.2%.""
+The lesson: your waitUntil wording needs the same care as your assertion wording. Both are read by AI. A vague wait is as bad as a vague assertion.
+Each of the three runs took about 20 minutes on 13 specs with a single worker. The hackathon's pooled OpenRouter key covered the AI costs, so I have no personal dollar figure to report.
+The more useful cost finding is what gets cached.
+Five steps out of roughly 35 were cached across three runs. A 14% cache-hit rate. The Passmark README explains why:
+Only steps that produced a single tool call get cached. Multi-step sequences are considered non-deterministic.
+Most of my steps described multi-tool sequences. ""Open the area selector and choose Selangor, then wait for navigation"" becomes click, wait, verify. Those don't cache by design.
+This matters for your budget. An 86% miss rate means 86% of your steps call a model on every run. The cost model is per-tool-call via OpenRouter.
+To estimate your own bill: count non-atomic steps in your suite, multiply by your chosen model's per-call price at current OpenRouter rates, and the product is your recurring cost per run. Cache rate is cost rate.
+The fix is authoring discipline. Split compound descriptions into atomic steps. Treat cache fill rate as a metric you track, not an implementation detail to ignore. A suite with 80% atomic steps costs a fifth of a suite with 14%.
+Check that the numbers on your dashboards make sense. Most teams don't. They should.
+A one-line assertion like ""the headline number is between 20 million and 40 million"" catches several classes of bug regular tests miss.
+The data pipeline divided by the wrong thing, so the number on screen is ten times too small.
+A timezone bug made yesterday's total show up under tomorrow's date.
+The data never refreshed, so users are looking at last week's numbers.
+A locale flip swapped commas and decimals, so 1,234,567 is now reading as 1.234567.
+Civic portals were my target. The pattern applies anywhere a dashboard shows numbers. Fintech reports, SaaS analytics, healthcare metrics, e-commerce admin panels. Any screen where a number is supposed to mean something.
+Most of these numbers never get tested. Writing the check by hand is tedious. You need a selector to find the number, code to parse it, code to handle units, and a margin calculation. Fifty lines for one check. Nobody bothers.
+You don't need Passmark to steal the idea. The same check works in plain Playwright with page.evaluate and number parsing. The Passmark version is just more efficient to write and readable by anyone on the team, not only engineers.
+Passmark works. Across three runs I went from 4 of 13 passing to 12 of 13 without touching a selector, guided by the tool's own feedback.
+On a cold cache, every step waits for a model. Budget more wall-clock time than a selector suite.
+In my suite only 14% of steps cached. The other 86% pays model cost on every run. Authoring discipline (atomic steps) is the difference between cents and dollars per run.
+Two-model voting doesn't protect against both models misreading the same way. Write assertions that are hard to misread.
+Every assertion depends on OpenRouter's availability. External gateway errors need a retry strategy before this runs in CI.
+What stuck with me: Passmark didn't make me better at Playwright. It made me write tests I would have skipped otherwise.
+Run a small nightly Passmark suite against the critical dashboards, focused on range and freshness checks.
+Keep traditional Playwright and Jest for everything that has to be fast and deterministic.
+Treat every Passmark failure message as a specification of the page, not an error to argue with.
+Try this, even if you never touch Passmark. Pick a number on a dashboard you work with. Write a test that fails if the number is outside a sane range. See what breaks. That is the whole pattern and purpose of this article.
+Repo: github.com/LeeRenJie/passmark-hackathon
+Breaking Apps Hackathon: hashnode.com/hackathons/breaking-things
+Test targets: data.gov.my , OpenDOSM , KKMNow
+Full-Stack Engineer in the Fintech Industry
 If you read this far, thank the author to show them you care. Say Thanks
-Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#RAG,1444,7.22,2026-04-29T12:38:15
+Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#postmark,2583,12.91,2026-04-29T15:31:07
 How AI Changed the Economics of Writing Clean Code,https://www.freecodecamp.org/news/how-ai-changed-the-economics-of-writing-clean-code/,"Tue, 28 Apr 2026 13:57:54 +0000",69f0bce210a70b3335bf635a,"Software Engineering, AI, Code Quality, software development, best practices",freeCodeCamp RSS,Aaron Yong,"If you've ever wanted to add an interface to a codebase and gotten pushback, you already know the argument: ""That's twice the code for the same thing.""
 And honestly? It was a fair point. You'd write the contract — the interface, the abstract class, the protocol — and then write the implementation. Two files where one would do. That's more surface area, more indirection, and more to maintain.
 The Ruby and Rails communities built an entire philosophy around this: convention over configuration, less ceremony, fewer keystrokes. If the framework could infer your intent, why spell it out?
@@ -165,7 +209,61 @@ Muratori, C. (2023). ""Clean Code, Horrible Performance."" Computer Enhance .
 Abramov, D. (2020). ""Goodbye, Clean Code."" overreacted.io .
 Metz, S. (2016). ""The Wrong Abstraction."" sandimetz.com .
 GitClear. (2025). ""AI Assistant Code Quality in 2025."" gitclear.com .
-Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#Software Engineering,2178,10.89,2026-04-29T12:38:15
+Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#Software Engineering,2178,10.89,2026-04-29T15:31:07
+How to Build a Self-Learning RAG System with Knowledge Reflection,https://www.freecodecamp.org/news/how-to-build-a-self-learning-rag-system-with-knowledge-reflection/,"Fri, 24 Apr 2026 20:52:49 +0000",69ebd821b463d4844c4f97e5,"RAG, cloudflare, TypeScript, AI, webdev",freeCodeCamp RSS,Daniel Nwaneri,"Every RAG system I've seen — including the one I wrote a handbook about on this site — has the same fundamental problem.
+You ingest 500 documents. You ask a question. The system retrieves the three most similar chunks and hands them to the LLM. Repeat for the next query.
+The system knows exactly as much as it did on day one. It's a library that never builds a card catalog, never cross-references its own shelves, never notices that three of its books are saying contradictory things.
+That's what I set out to fix with a knowledge reflection layer. After every ingest, the system finds semantically related documents already in the index and asks an LLM to synthesise what's new, how it connects, and what gap remains. That synthesis gets embedded, stored, and boosted in search results.
+The knowledge base gets smarter as you add more documents — not just bigger.
+This tutorial shows you exactly how to build it.
+In this tutorial, you'll build a post-ingest reflection pipeline that:
+Fires automatically after every document ingest
+Finds the most semantically related documents already in the index
+Asks Kimi K2.5 to synthesise a three-sentence insight linking the new document to existing knowledge
+Stores that reflection with doc_type=reflection and a 1.5× ranking boost in search results
+Consolidates reflections into summaries every three ingests
+By the end, searching your knowledge base will surface both raw document chunks and reflection artifacts the system wrote on ingest.
+Node.js v18+ and Wrangler CLI installed ( npm install -g wrangler )
+No external API keys. Everything runs on Cloudflare's infrastructure.
+If you have already built the RAG system from my freeCodeCamp handbook , skip this section — your system is ready for the reflection layer.
+If you're starting fresh, this section gets you to a working base in about 15 minutes.
+Choose: Hello World example → TypeScript → No deploy yet.
+Replace src/index.ts with this minimal working system:
+If you get a grounded answer back, the base system is working. The next sections add the reflection layer on top of this foundation.
+Standard RAG retrieval is stateless. Every query goes in cold. The system has no memory of what it found before, no synthesis of what it learned across documents, and no growing understanding of what questions remain unanswered.
+Imagine you've ingested 200 documents about your product. Twelve of them touch on a pricing decision made last year. No single one has the full picture — it's distributed across quarterly reports, meeting notes, an internal Slack export, a few Notion pages.
+A user asks: ""Why did we change our pricing structure?""
+Standard RAG retrieves the three most similar chunks. If those three chunks collectively have the answer, great. If they don't — if the real answer requires synthesising across those twelve documents — the system has no mechanism for that. It returns fragments. The LLM makes its best guess.
+The reflection layer addresses this directly. When the twelfth pricing document gets ingested, the system finds the eleven related documents, synthesises what connects them, and stores that synthesis as a retrievable artifact. The answer to ""why did we change our pricing structure"" exists in the index before anyone asks the question.
+Not smarter retrieval — smarter indexing.
+The reflection layer needs two new fields in your D1 documents table. Run this migration:
+doc_type distinguishes raw documents ( raw ), single-document reflections ( reflection ), and consolidated multi-reflection summaries ( summary ). You'll use this field to filter — exposing only reflections to users who want the distilled view, or excluding them for users who want raw source chunks.
+Create src/engines/reflection.ts . This is the core of the layer.
+First, the semantic threshold ( score > 0.65 ) matters. Too low and you're synthesising unrelated documents. Too high and you're rarely finding connections. 0.65 works well with bge-small . You can bump it to 0.72 with qwen3-0.6b (1024d) where scores cluster higher.
+The prompt structure is deliberate. Three sentences, each doing a specific job: what's new, how it connects, what remains. This keeps reflections useful for retrieval. A freeform synthesis prompt produces beautiful prose that doesn't retrieve well. This structure produces retrievable artifacts.
+As reflections accumulate, they need their own synthesis layer — otherwise you're adding noise at a higher abstraction level.
+Summaries get a 1.2× multiplier on top of the base reflection boost. In search results, a summary synthesising twelve related documents should rank above any single document chunk on broad conceptual queries. On specific factual queries, the raw chunks will score higher. The ranking sorts itself.
+The reflection runs as a background job. It doesn't block the ingest response — that would add 2–3 seconds to every ingest call.
+In your src/handlers/ingest.ts , after you've stored the document:
+ctx.waitUntil() is the Cloudflare Workers primitive for background work. The response returns immediately. The reflection runs after. The ingest API stays fast.
+The .catch() is important. A failed reflection should never fail an ingest. Raw documents are the source of truth. Reflections are derived value — useful, but not critical path.
+Add the reflection boost to your ranking logic in src/engines/hybrid.ts . After RRF fusion and before returning results:
+This is a post-fusion boost, not a pre-fusion rerank. The reasoning: apply RRF across all results first, so reflections earn their place on raw relevance before getting boosted. A reflection that would not rank in the top 20 on raw similarity shouldn't appear just because it has a boost multiplier.
+Your search endpoint should accept a doc_type filter so callers can control what they see:
+The default (no filter) is the most useful. Let the boost do its job. Restrict to raw when you need citations. Restrict to reflections when you want the synthesised view.
+At 200 documents, the difference becomes noticeable. Queries that previously returned five fragmented chunks now surface a reflection that already synthesised those chunks. Broad conceptual queries — ""what do we know about X?"" — start returning genuinely useful summaries instead of just the most-similar individual paragraph.
+At 2,000 documents, the reflection layer is the most valuable part of the system. The raw chunks answer specific factual questions. The reflections and summaries answer conceptual questions that could not be answered from any single document. The system has learned something no individual document contains.
+One failure mode worth knowing: if your embedding model has poor semantic clustering — old bge-small at 384d with mixed-domain documents — the related-documents retrieval step will surface weak connections and produce shallow reflections. The 0.65 threshold filters most of this out, but if you're seeing reflections that seem off-topic, your embeddings are the first thing to check.
+Then ingest a few documents and watch what happens:
+Reflections won't appear until there are related documents to synthesise. Ingest at least three documents on similar topics before expecting to see them.
+The reflection layer as described here fires after every ingest. That's expensive at high ingest volume: if you're batch-importing 10,000 documents, you don't want 10,000 individual reflection calls.
+For bulk ingestion, gate it: call reflect() only when a document's similarity search returns a match above 0.8, or batch-run reflection after the bulk import completes. The POST /ingest/batch endpoint in the full repo does this.
+The second thing worth building: surfacing reflections in your UI with a visual distinction. A search result that's a reflection should look different from a raw chunk. In the dashboard included in the repo, reflections render with a 💡 badge and a ""synthesised from N documents"" note.
+Full source at github.com/dannwaneri/vectorize-mcp-worker — reflection engine, consolidation, batch ingest, dashboard, OpenAPI spec.
+The codebase is TypeScript, deploys with a single wrangler deploy , runs for roughly $1–5/month at 10,000 queries/day.
+Full-stack developer from Port Harcourt, Nigeria, specializing in edge computing and AI integration. I write comprehensive, production-focused tutorials based on real-world experience — sharing not just what works, but what fails and why. My articles include complete working code, actual performance metrics, and lessons learned from running systems at scale. Passionate about Cloudflare Workers, RAG systems, serverless architecture, and building cost-effective solutions that scale globally. Freelance Cloudflare Workers specialist available on Upwork. View my Upwork profile → https://www.upwork.com/freelancers/~01d5946abaa558d9aa
+If you read this far, thank the author to show them you care. Say Thanks
+Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#RAG,1444,7.22,2026-04-29T15:31:07
 How to Trace Multi-Agent AI Swarms with Jaeger v2,https://www.freecodecamp.org/news/multi-agent-ai-swarms-tracing/,"Thu, 23 Apr 2026 23:41:57 +0000",69eaae45904b915438cefb47,"jaeger, OpenTelemetry, distributed tracing, Docker, multi-agent systems, ai agents, observability",freeCodeCamp RSS,Christopher Galliart,"When you run a single AI agent, debugging is straightforward. You read the log, you see what happened.
 When you run five agents in a swarm, each spawning its own tool calls and producing its own output, ""read the log"" stops being a strategy.
 I built Claude Forge as an adversarial multi-agent coding framework on top of Claude Code. A typical run spawns a planner, an implementer, a reviewer, and a fixer. They evaluate each other's work and loop back when quality checks fail.
@@ -220,7 +318,7 @@ Without visibility into the process, you're being inefficient with tokens and yo
 Tracing gives you the map. You find out where the failure modes are. You find out which agents burn tokens going nowhere. A 45-second implementer run might have been 10 seconds with a better planner prompt. But you would never know that without seeing the breakdown.
 Get observability in early. Jaeger and OpenTelemetry make it cheap to set up. Once you can see where things go wrong you can actually fix them.
 Claude Forge tracing is on the main branch .
-Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#jaeger,1350,6.75,2026-04-29T12:38:15
+Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#jaeger,1350,6.75,2026-04-29T15:31:07
 How to Set Up OpenID Connect (OIDC) in GitHub Actions for AWS,https://www.freecodecamp.org/news/how-to-set-up-openid-connect-oidc-in-github-actions-for-aws/,"Mon, 27 Apr 2026 15:07:43 +0000",69ef7bbf330a1ad7f7f2d579,"OpenID Connect, OIDC, AWS, GitHub Actions, Devops, Security, ci-cd",freeCodeCamp RSS,Tolani Akintayo,"If you've been storing AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY as GitHub Secrets to deploy to AWS, you're not alone. It's the most common approach and it's also one of the biggest security risks in a CI/CD pipeline.
 Here's why: static credentials don't expire on their own. If they get leaked through a misconfigured workflow, a public fork, or a compromised repository, an attacker has persistent access to your AWS environment until you manually rotate them. And most teams don't rotate them often enough.
 OpenID Connect (OIDC) solves this entirely. Instead of storing long-lived credentials, GitHub Actions requests a short-lived token directly from AWS every time your workflow runs. No secrets to rotate. No credentials to leak. No manual key management.
@@ -331,105 +429,7 @@ AWS Docs: AssumeRoleWithWebIdentity API Reference
 aws-actions/configure-aws-credentials - GitHub
 Product Lead @Troflos | Cloud DevOps & Platform Engineer | Career Coach and Educator | Technical Writer
 If you read this far, thank the author to show them you care. Say Thanks
-Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#OpenID Connect,2294,11.47,2026-04-29T12:38:15
-How I Tested Malaysia's Open Data Portals with Plain English,https://www.freecodecamp.org/news/how-i-tested-malaysia-s-open-data-portals-with-plain-english/,"Thu, 23 Apr 2026 23:37:22 +0000",69eaad32904b915438ce46f9,"postmark, playwright, Testing, automation testing, breakingappshackathon",freeCodeCamp RSS,Tech With RJ,"Most end-to-end test suites drive a real browser and click through an app like a user. They check whether a page renders and whether elements appear.
-But they don't check whether the numbers on those elements are correct. A data-pipeline bug that shows Malaysia's population as 3.4 million instead of the real 34 million slips past every selector test in the suite.
-The element still exists. A number still renders. The page still looks right. But the bug ships and sits there until a human notices.
-I work as a full-stack engineer. Writing end-to-end (E2E) tests with Playwright and unit tests with Jest is part of my day job. I also use Playwright MCP , the bridge between AI assistants like Claude and a running browser, when I need to generate first-draft test code or debug a flow.
-None of that tooling closes the maintenance tax on selector-based suites. Every E2E suite I keep alive at work accumulates data-testid selectors, waitForSelector calls, and tests that break because someone renamed a button.
-Bug0's Breaking Apps Hackathon gave me a pretext to try something different. Over a weekend, I built an automated regression suite for Malaysia's three public open data portals, data.gov.my , OpenDOSM , and KKMNow , using Passmark , Bug0's open-source AI-driven Playwright library.
-The tests are written in plain English. Two AI models verify each assertion. A third arbitrates disagreements.
-How to write an E2E test that checks whether a dashboard's numbers are correct, not only whether the page renders
-A specific assertion pattern (range-bounded KPIs) that catches an entire class of data-pipeline bug that selector tests miss, with working examples ready to copy
-A cross-field math assertion that takes one sentence in Passmark and around a hundred lines of code without it
-How Passmark's own failure explanations became my debugging loop (the single biggest shift in how I'll write E2E tests going forward)
-The real limits: a 14% cache-hit rate, a dependency on OpenRouter, and what two-model voting fails to catch
-The Two Specs That Still Fail Are the Most Interesting
-What It Cost, and Why Cache Rate Is Cost Rate
-The hackathon suggested targets like Vercel Commerce, Cal.com, and Hashnode. These all would've been solid picks.
-But I wanted to test something local and closer to my day-to-day work instead. I also wanted a data-heavy site where the numbers on screen have to be accurate, as I work with numbers too on a daily basis.
-Malaysia has three public open-data portals:
-data.gov.my , run by MAMPU, the government's digital transformation agency
-OpenDOSM , run by the Department of Statistics
-They're public, no authentication required, with documented APIs. Seemed like a good fit for an automated test suite. The data on them is what Malaysians use every day, so accuracy isn't optional.
-Passmark is a Playwright library where the tests read like specs. Here's an example:
-There are no selectors, no data-testid , and no page.locator() . The assertion expresses what I care about, in the words I would use with a colleague.
-On the first run, an AI agent drives the page and caches the resolved Playwright action to Redis. Every run after that replays at native Playwright speed with zero model calls.
-When the UI changes and a cached action fails, the AI re-engages only for that step. Two assertion models (Claude and Gemini) vote. A third model arbitrates disagreements.
-Range-bounded assertions were the first shape of test I wrote, and the one I came back to most across the suite.
-The idea is straightforward: check that a number on the page falls inside a sensible range, not that a specific element exists.
-The image below is the Playwright report from the population spec, with all four range-bounded assertions passing.
-The range-bounded population test is the one that shows Passmark's real value.
-Traditional Playwright asserts DOM structure. It confirms that an element with class kpi-total contains the text 34.2 million . That tells you the page rendered, not whether the number makes sense.
-A bug that shows Malaysia's population as 3.42 million sails past any selector test. The DOM is correct. The number renders. Nothing breaks in the conventional sense.
-Passmark reads the page, evaluates the claim, and fails because 3.42 million falls outside the sane range. Two models vote. A hallucination by one model alone produces no false pass.
-Voting defends against one model misreading the page. It doesn't defend against both models misreading the page the same way. If Claude and Gemini both parse ""32.4 million"" as ""3.24 million"" because of the same unusual spacing in the DOM, they agree, they vote pass, and the bug ships.
-The mitigation is assertion design. Write assertions that are hard to misread. A range check (""between 20 million and 40 million"") is harder for a model to get wrong than a prose check (""roughly 34 million""). Numerical bounds leave less room for interpretation than adjectives. The more your assertion looks like a unit test written in English, the less room the models have to disagree.
-Range-bounded assertions are a good first step. They catch ""is this number in the right ballpark?"" But they don't catch ""do these numbers agree with each other?""
-For that, you need cross-field math. If a dashboard shows a total population and a breakdown by gender, those two things are supposed to agree. Male plus female should equal total. Ethnicity breakdown percentages should sum to 100.
-Try writing that in vanilla Playwright. You need selectors for the headline number, selectors for the breakdown components, number parsing with a comma-aware regex, and a margin calculation. Seventy to a hundred lines of code to verify three invariants a primary school student would call obvious.
-The Passmark version is one spec. I ran it against Kawasanku's live country view. All three assertions passed in 1.4 minutes. Passmark's annotation, verbatim:
-""The headline total population figure 'Malaysia has a population of 32,447,385 people.' is visible, and 'Gender And Age Distribution' is shown, which implies a breakdown by sex (male, female) will be available.""
-Two models read the page, extract the numbers, do the arithmetic, and agree. When the dashboard changes layout in three months, the same assertion still works, because it never named a selector.
-This is the class of test I want running against every dashboard product that I touch. Financial totals matching their line items. Percentages that sum to 100. Inventory counts equal to the sum of warehouse locations. This rarely gets checked today, because writing the check by hand outweighs the perceived value of running it.
-Every passing spec after run 1 came from Passmark telling me, in plain English, why my assertion didn't match the page.
-For dataset-detail.spec.ts , I asserted ""an API usage snippet (curl or JS) is shown."" knowingly that the page is using Python and I wanted to see what the result was. Passmark replied:
-""The page contains API usage snippets, but they are specifically for Python using the requests library. There are no snippets provided in curl or JavaScript formats.""
-The page had snippets. I asked for the wrong languages. Fix: accept any language.
-For dashboard-population.spec.ts , I asserted ""a chart visualizing population by age or ethnicity is rendered."" Passmark replied:
-""The current page displays charts for vital statistics such as Live Births, Deaths, and Natural Increase over time, but there is no chart visualizing population specifically by age groups or ethnicity.""
-The charts are there. Not the slice I guessed. Fix: accept any chart about population.
-For kkmnow/hospital-utilisation.spec.ts , I asserted a ""headline bed-utilisation percentage."" Passmark replied:
-""While there are multiple bed-utilisation percentages listed in tables and rankings further down the page, there is no prominent, top-level headline KPI figure displaying the overall bed-utilisation percentage.""
-The numbers are there. I had asked for a layout the designers didn't build.
-This is the killer feature: Passmark's failure messages aren't stack traces. They're explanations. The AI read the page, compared it against my words, and pointed me at the fix. Nothing like a selector-based test throwing TimeoutError: waiting for locator .
-Once I saw the pattern, the loop became my main technique. Here's the procedure:
-Read the failure message word for word. Don't skim.
-Trust it as a description of what is on the page. The AI has read the page. Your assertion has not.
-Rewrite the assertion so it matches what's on the page. Broaden, narrow, or restate.
-The discipline is to not argue with the tool. The page is what the page is. Your assertion is what is wrong. Every time I tried to ""fix"" the page (convinced my assertion was right and the site was broken), I lost some time. Every time I took the failure message at face value and rewrote, the test passed on the next run.
-This is the one of the changes in how I'll write E2E tests going forward. The feedback loop is the tool. Every failed assertion is a draft of the correct one.
-On catalogue-search.spec.ts , Claude voted fail (72% confidence) and Gemini voted pass (100% confidence) on the same assertion. I had written the assertion in a way that read two ways.
-Passmark escalated to an arbiter model through OpenRouter. The call came back with a 504 from Cloudflare. The arbiter never ran. The suite failed the spec.
-This is an honest limit, not a fluke. Any CI that runs Passmark depends on OpenRouter's availability. External gateway errors happen. My fix for the final run was a global retry wrapper around the OpenRouter call, and the 504 stopped being a problem in practice.
-If you bring this to production CI, plan for retries and treat OpenRouter outages as a first-class failure mode in your runbook.
-This failure taught me something about assertion design: my wording was ambiguous. Claude's reading was reasonable. Gemini's reading was reasonable. When you write tests in English, being precise about what you mean is part of writing a good test.
-On the KKMNow spec, I had waitUntil: ""A utilisation metric is visible"" . The page showed the section label ""Hospital Bed Utilisation (%)"" before the numbers finished loading. The wait step saw the label, decided the condition was met, and moved on. By the time the numbers rendered, the test had run out of time. Once the page was fully loaded, the range assertions would have passed on content.
-""The page displays multiple bed-utilisation percentages within the specified range (0% to 120%). For example, the ranked list shows Perlis at 93.1% and Melaka at 88.2%.""
-The lesson: your waitUntil wording needs the same care as your assertion wording. Both are read by AI. A vague wait is as bad as a vague assertion.
-Each of the three runs took about 20 minutes on 13 specs with a single worker. The hackathon's pooled OpenRouter key covered the AI costs, so I have no personal dollar figure to report.
-The more useful cost finding is what gets cached.
-Five steps out of roughly 35 were cached across three runs. A 14% cache-hit rate. The Passmark README explains why:
-Only steps that produced a single tool call get cached. Multi-step sequences are considered non-deterministic.
-Most of my steps described multi-tool sequences. ""Open the area selector and choose Selangor, then wait for navigation"" becomes click, wait, verify. Those don't cache by design.
-This matters for your budget. An 86% miss rate means 86% of your steps call a model on every run. The cost model is per-tool-call via OpenRouter.
-To estimate your own bill: count non-atomic steps in your suite, multiply by your chosen model's per-call price at current OpenRouter rates, and the product is your recurring cost per run. Cache rate is cost rate.
-The fix is authoring discipline. Split compound descriptions into atomic steps. Treat cache fill rate as a metric you track, not an implementation detail to ignore. A suite with 80% atomic steps costs a fifth of a suite with 14%.
-Check that the numbers on your dashboards make sense. Most teams don't. They should.
-A one-line assertion like ""the headline number is between 20 million and 40 million"" catches several classes of bug regular tests miss.
-The data pipeline divided by the wrong thing, so the number on screen is ten times too small.
-A timezone bug made yesterday's total show up under tomorrow's date.
-The data never refreshed, so users are looking at last week's numbers.
-A locale flip swapped commas and decimals, so 1,234,567 is now reading as 1.234567.
-Civic portals were my target. The pattern applies anywhere a dashboard shows numbers. Fintech reports, SaaS analytics, healthcare metrics, e-commerce admin panels. Any screen where a number is supposed to mean something.
-Most of these numbers never get tested. Writing the check by hand is tedious. You need a selector to find the number, code to parse it, code to handle units, and a margin calculation. Fifty lines for one check. Nobody bothers.
-You don't need Passmark to steal the idea. The same check works in plain Playwright with page.evaluate and number parsing. The Passmark version is just more efficient to write and readable by anyone on the team, not only engineers.
-Passmark works. Across three runs I went from 4 of 13 passing to 12 of 13 without touching a selector, guided by the tool's own feedback.
-On a cold cache, every step waits for a model. Budget more wall-clock time than a selector suite.
-In my suite only 14% of steps cached. The other 86% pays model cost on every run. Authoring discipline (atomic steps) is the difference between cents and dollars per run.
-Two-model voting doesn't protect against both models misreading the same way. Write assertions that are hard to misread.
-Every assertion depends on OpenRouter's availability. External gateway errors need a retry strategy before this runs in CI.
-What stuck with me: Passmark didn't make me better at Playwright. It made me write tests I would have skipped otherwise.
-Run a small nightly Passmark suite against the critical dashboards, focused on range and freshness checks.
-Keep traditional Playwright and Jest for everything that has to be fast and deterministic.
-Treat every Passmark failure message as a specification of the page, not an error to argue with.
-Try this, even if you never touch Passmark. Pick a number on a dashboard you work with. Write a test that fails if the number is outside a sane range. See what breaks. That is the whole pattern and purpose of this article.
-Repo: github.com/LeeRenJie/passmark-hackathon
-Breaking Apps Hackathon: hashnode.com/hackathons/breaking-things
-Test targets: data.gov.my , OpenDOSM , KKMNow
-Full-Stack Engineer in the Fintech Industry
-If you read this far, thank the author to show them you care. Say Thanks
-Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#postmark,2583,12.91,2026-04-29T12:38:15
+Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#OpenID Connect,2294,11.47,2026-04-29T15:31:07
 How to Apply STRIDE Threat Modeling and SonarQube Analysis for Secure Software Development,https://www.freecodecamp.org/news/apply-stride-threat-modeling-and-sonarqube-analysis-for-secure-software-development/,"Tue, 28 Apr 2026 13:53:03 +0000",69f0bbbf10a70b3335be7131,"STRIDE Threat Modeling, sonarqube, secure software development, Best Practices for Secure Development, Security",freeCodeCamp RSS,Gopinath Karunanithi,"Secure software requires both design-time and code-time protection. STRIDE threat modeling helps identify risks early in system design, while SonarQube enforces secure coding practices through static analysis. Together, they provide a practical, end-to-end approach to building secure applications.
 In this article, you'll learn how to apply STRIDE threat modeling and SonarQube static analysis to identify, prevent, and fix security vulnerabilities in modern applications.
 Why Security Must Be Built In, Not Added Later
@@ -580,7 +580,7 @@ By combining STRIDE threat modeling with SonarQube, developers can address secur
 This integrated approach provides early visibility into design flaws, enables continuous detection of code-level vulnerabilities, and ultimately strengthens the overall security posture of the application. Instead of treating security as an afterthought, it becomes an embedded part of every development stage.
 The best way to adopt this practice is to start small: model a simple system using STRIDE, analyze your code with SonarQube, and iteratively improve. Over time, this disciplined workflow significantly reduces vulnerabilities and leads to more secure, reliable software.
 I have a Fellow(FIE) Membership from The Institution of Engineers(India), a Master of Technology post graduate in Software Engineering from Bharath Institute Of Higher Education and Research in 2005, served as a Software Developer, Software Engineer, Sr. Software Developer, Team Lead, Assistant Manager - Software (Grade F1) for Twenty One years in Software Analysis, Design, Development, Management and Implementation of various intranet/internet applications, mobile web applications, accessibility and responsive web and mobile web applications and Data Analyst with solid understanding of Data Modeling, Evaluating Data Sources and strong understanding of Data Warehouse/Data Mart Design, ETL, BI,OLAP, AI and ML.I am a Microsoft Certified Professional (MCP) in Microsoft Technologies and has rich experience in Microsoft Technologies development. I have very good experience with Microsoft Technologies, Including C#, ASP.NET MVC, ASP.NET Web API, ASP.NET Core MVC, ASP.NET Core Web API, EF, EF-Core, ADO.NET, LINQ, MS SQL Server Database, Microservices, JavaScript's, Typescript, Angular, React, jQuery, Generative AI - Gen AI Copilot, Google Vertex AI, Veracode, HP Fortify scan, SonarQube and SonarLint, STRIDE Threat Modeling, Accessibility: NVDA (NonVisual Desktop Access) and Axe DevTools, Design Patterns : Factory Design Pattern, Abstract Factory Design Pattern, Don’t Repeat Yourself (DRY) software development principle, Singleton Design Pattern, Façade Design Pattern, GOF, UML, SOLID principles, and still learning new technologies. Currently, I am a Software Developer at IFlowsoft Solutions Inc. specializing in Health care Insurance, a role I have occupied for the past six years.
-Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#STRIDE Threat Modeling,4602,23.01,2026-04-29T12:38:15
+Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#STRIDE Threat Modeling,4602,23.01,2026-04-29T15:31:07
 How to Build Your Own Language-Specific LLM [Full Handbook],https://www.freecodecamp.org/news/how-to-build-your-own-language-specific-llm-handbook/,"Fri, 24 Apr 2026 20:59:02 +0000",69ebd996b463d4844c5084e4,"llm, gen ai, AI, handbook",freeCodeCamp RSS,Wisamul Haque,"What if you could build your own LLM, one that speaks your native language, all from scratch? That's exactly what we'll do in this tutorial. The best way to understand how LLMs work is by actually building one.
 We'll go through each step of creating your own LLM in a specific language (Urdu in this case). This will help you understand what goes on inside an LLM.
 Modern LLMs trace back to the research paper that changed everything: ""Attention Is All You Need"" . But rather than getting lost in the math (I am bad at math, sadly), we'll learn by building one from scratch.
@@ -806,7 +806,7 @@ The model is tiny and the dataset is small, but every concept here (attention, n
 If you want to improve on this, the highest-impact next steps would be:
 more SFT data (thousands of examples instead of 79),
 But even at this scale, you now have a concrete understanding of the full LLM pipeline.
-Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#llm,5313,26.57,2026-04-29T12:38:15
+Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#llm,5313,26.57,2026-04-29T15:31:07
 "How I Built a Production-Ready CI/CD Pipeline for a Monorepo-Based Microservices System with Jenkins, Docker Compose, and Traefik",https://www.freecodecamp.org/news/build-production-ready-ci-cd-pipeline-for-monorepo-based-microservices-system/,"Thu, 23 Apr 2026 18:11:20 +0000",69ea60c8904b915438a58ca2,"Jenkins, ci-cd, Docker, Traefik, Devops",freeCodeCamp RSS,Md Tarikul Islam,"This tutorial is a complete, real-world guide to building a production-ready CI/CD pipeline using Jenkins, Docker Compose, and Traefik on a single Linux server.
 You’ll learn how to expose services on a custom domain with auto-renewing HTTPS, and implement a smart deployment strategy that detects changes and redeploys only the affected microservices. This helps avoid unnecessary full-stack redeploys. We'll also cover real production issues and the exact fixes for each one.
 6. Expose Jenkins on a domain via Traefik
@@ -927,7 +927,7 @@ The pipeline itself is just three stages: Checkout → Detect Changes → Deploy
 Follow sections 1–11 to get a working pipeline. Bookmark section 12 to keep it working.
 Software Engineer | Building Scalable Microservices Systems I design and build scalable, production-ready systems using microservices architecture. With 4+ years of experience, I’ve worked across startups and tech companies, delivering solutions used by thousands globally. Currently working on distributed systems, focusing on performance, scalability, and reliability. Core: Microservices • Node.js • NestJS • Express Full Stack: React • Next.js • TypeScript Databases: PostgreSQL • MongoDB • MySQL DevOps & Cloud: Docker • AWS • CI/CD • GitHub Actions • Jenkins
 If you read this far, thank the author to show them you care. Say Thanks
-Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#Jenkins,2051,10.26,2026-04-29T12:38:15
+Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#Jenkins,2051,10.26,2026-04-29T15:31:08
 The Hidden Tax of Infrastructure: Why Your Team Shouldn’t Be Running It Anymore,https://www.freecodecamp.org/news/the-hidden-tax-of-infrastructure-why-your-team-shouldn-t-be-running-it-anymore/,"Thu, 23 Apr 2026 17:05:15 +0000",69ea514b904b9154389b5a1f,"infrastructure, #IaC, Security",freeCodeCamp RSS,Manish Shivanandhan,"Most engineering teams don't set out to manage infrastructure. They start with a product idea, a customer need, or a business problem.
 Infrastructure enters the picture as a means to an end. Servers need to be provisioned. Databases need to be configured. Networks need to be secured. At first, this work feels necessary and even empowering. It gives teams control.
 But over time, that control turns into a burden.
@@ -989,4 +989,4 @@ The shift isn't always easy. It requires changes in mindset, tooling, and proces
 Because the real cost of infrastructure isn't what you pay your cloud provider. It's what you give up to run it yourself.
 Join my Applied AI newsletter to learn how to build and ship real AI systems. Practical projects, production-ready code, and direct Q&A. You can also connect with me on LinkedIn .
 If you read this far, thank the author to show them you care. Say Thanks
-Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#infrastructure,1778,8.89,2026-04-29T12:38:15
+Learn to code for free. freeCodeCamp's open source curriculum has helped more than 40,000 people get jobs as developers. Get started",#infrastructure,1778,8.89,2026-04-29T15:31:08
