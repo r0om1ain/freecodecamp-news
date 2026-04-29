@@ -1,0 +1,12 @@
+requests
+beautifulsoup4
+pandas
+openpyxl
+sqlalchemy
+apscheduler
+pyspark
+scikit-learn
+selenium
+webdriver-manager
+pyarrow
+lxml

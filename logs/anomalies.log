@@ -1,0 +1,10 @@
+2026-04-29 12:38:17,419 | INFO | ====== WebDriver manager ======
+2026-04-29 12:38:19,740 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 12:38:19,902 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 12:38:20,052 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 12:38:20,312 | INFO | WebDriver version 147.0.7727.117 selected
+2026-04-29 12:38:20,315 | INFO | Modern chrome version https://storage.googleapis.com/chrome-for-testing-public/147.0.7727.117/mac-arm64/chromedriver-mac-arm64.zip
+2026-04-29 12:38:20,315 | INFO | About to download new driver from https://storage.googleapis.com/chrome-for-testing-public/147.0.7727.117/mac-arm64/chromedriver-mac-arm64.zip
+2026-04-29 12:38:20,488 | INFO | Driver downloading response is 200
+2026-04-29 12:38:20,891 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 12:38:21,106 | INFO | Driver has been saved in cache [/Users/rhum1/.wdm/drivers/chromedriver/mac64/147.0.7727.117]
