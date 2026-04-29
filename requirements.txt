@@ -1,12 +1,8 @@
-requests
-beautifulsoup4
-pandas
-openpyxl
-sqlalchemy
 apscheduler
-pyspark
-scikit-learn
+beautifulsoup4
+lxml
+openpyxl
+pandas
+requests
 selenium
 webdriver-manager
-pyarrow
-lxml

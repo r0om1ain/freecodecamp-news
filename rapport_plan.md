@@ -1,16 +1,16 @@
 # Plan de rapport
 
 ## 1. Introduction
-Projet de veille automatisée sur freeCodeCamp News.
+Pipeline de veille automatisee des articles freeCodeCamp News.
 
-## 2. Architecture
-RSS -> BeautifulSoup -> Threading -> DataFrame -> CSV/Excel/SQLite/Parquet -> HDFS optionnel -> Spark/Pandas -> Modèle IA.
+## 2. Architecture retenue
+News page -> BS4 (articles visibles) -> Selenium (navigation article + load more si besoin) -> DataFrame -> CSV/XLSX.
 
-## 3. Technologies
-Python, BeautifulSoup, Selenium, Threading, Pandas, PySpark, APScheduler, SQLite, HDFS, Scikit-learn.
+## 3. Donnees collectees
+title, url, publication_date, guid, source, author, content, tags, scraped_at.
 
-## 4. Modèle
-Classification thématique des articles : python, javascript, web, data, devops, other.
+## 4. Automatisation
+Execution quotidienne a 08:00 (Europe/Paris) avec APScheduler.
 
 ## 5. Limites
-Volume de données limité au début ; HDFS dépend de l'environnement local ; les tags RSS peuvent être incomplets.
+Le champ guid n'est plus fourni par RSS; il est genere a partir de l'URL (hash SHA1).

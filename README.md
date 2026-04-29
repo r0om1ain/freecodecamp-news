@@ -1,79 +1,60 @@
-# Projet Web Scraping — freeCodeCamp
+# freecodecamp-news scraper
 
-Sujet : veille automatisée des articles freeCodeCamp News.
+Projet de scraping automatise de `https://www.freecodecamp.org/news/`.
 
-## Objectif métier
+Le projet fait uniquement ces etapes :
 
-Collecter quotidiennement les articles freeCodeCamp pour analyser :
-- les sujets tech les plus fréquents ;
-- les auteurs les plus actifs ;
-- la longueur moyenne des articles ;
-- les tendances par tags ;
-- une classification thématique simple des articles.
+1. Lire la page News avec `BeautifulSoup` pour recuperer les articles visibles.
+2. Si necessaire, utiliser `Selenium` sur le bouton `Load More Articles` pour charger plus d'articles.
+3. Ouvrir chaque article avec `Selenium` pour extraire :
+   - `title`
+   - `url`
+   - `publication_date`
+   - `guid`
+   - `source`
+   - `author`
+   - `content`
+   - `tags`
+   - `scraped_at`
+4. Exporter les resultats dans :
+   - `data/processed/freecodecamp_articles_YYYY-MM-DD.csv`
+   - `data/processed/freecodecamp_articles_YYYY-MM-DD.xlsx`
 
-## Missions couvertes
+## Limite par defaut
 
-### Mission 1 — Collecte
-- BeautifulSoup : parsing du flux RSS et des pages articles.
-- Selenium : récupération complémentaire des liens visibles sur la page News.
-- Threading : scraping parallèle des articles.
+- `25` articles maximum par execution.
 
-### Mission 2 — Automatisation et stockage
-- APScheduler : exécution quotidienne à 08:00.
-- Dédoublonnage par URL.
-- Stockage CSV, Excel, SQLite et Parquet.
-- Transfert HDFS si Hadoop est disponible.
+## Planification (CRON applicatif)
 
-### Mission 3 — Analyse et prédiction
-- Analyse Pandas.
-- Analyse Spark sur fichiers Parquet.
-- Modèle de classification : TF-IDF + Logistic Regression.
+Le script est planifie tous les jours a `08:00` (timezone `Europe/Paris`) via APScheduler.
 
 ## Installation
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-# Windows : .venv\Scripts\Activate.ps1
+# Windows: .venv\Scripts\Activate.ps1
 
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-## Lancer le scraping
+## Lancement
+
+- Mode planifie (par defaut) :
+
+```bash
+python main.py
+```
+
+- Mode execution immediate :
 
 ```bash
 python main.py --mode once
 ```
 
-## Lancer la collecte quotidienne
+- Changer la limite d'articles :
 
 ```bash
-python main.py --mode schedule
+python main.py --mode once --max-articles 25
 ```
-
-## Analyse
-
-```bash
-python analysis_pandas.py
-python analysis_spark.py
-python train_model.py
-```
-
-## Fichiers générés
-
-```text
-data/processed/freecodecamp_articles_YYYY-MM-DD.csv
-data/processed/freecodecamp_articles_YYYY-MM-DD.xlsx
-data/processed/freecodecamp_articles_YYYY-MM-DD.parquet
-data/freecodecamp.db
-logs/anomalies.log
-```
-
-## Questions métiers proposées
-
-1. Quels tags reviennent le plus souvent ?
-2. Quels auteurs publient le plus ?
-3. Quelle est la longueur moyenne des articles ?
-4. Quels articles sont les plus longs ?
-5. Peut-on prédire une thématique à partir du titre, des tags et du contenu ?

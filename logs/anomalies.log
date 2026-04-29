@@ -8,3 +8,27 @@
 2026-04-29 12:38:20,488 | INFO | Driver downloading response is 200
 2026-04-29 12:38:20,891 | INFO | Get LATEST chromedriver version for google-chrome
 2026-04-29 12:38:21,106 | INFO | Driver has been saved in cache [/Users/rhum1/.wdm/drivers/chromedriver/mac64/147.0.7727.117]
+2026-04-29 16:16:41,319 | INFO | ====== WebDriver manager ======
+2026-04-29 16:16:42,120 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:16:42,387 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:16:42,643 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:16:43,263 | INFO | WebDriver version 147.0.7727.117 selected
+2026-04-29 16:16:43,267 | INFO | Modern chrome version https://storage.googleapis.com/chrome-for-testing-public/147.0.7727.117/win32/chromedriver-win32.zip
+2026-04-29 16:16:43,267 | INFO | About to download new driver from https://storage.googleapis.com/chrome-for-testing-public/147.0.7727.117/win32/chromedriver-win32.zip
+2026-04-29 16:16:43,507 | INFO | Driver downloading response is 200
+2026-04-29 16:16:43,616 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:16:43,980 | INFO | Driver has been saved in cache [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117]
+2026-04-29 16:17:31,651 | INFO | Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-29 16:17:31,651 | INFO | Added job "run_pipeline" to job store "default"
+2026-04-29 16:17:31,651 | INFO | Scheduler started
+2026-04-29 16:17:44,525 | INFO | Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-29 16:17:44,525 | INFO | Added job "run_pipeline" to job store "default"
+2026-04-29 16:17:44,525 | INFO | Scheduler started
+2026-04-29 16:18:05,632 | INFO | ====== WebDriver manager ======
+2026-04-29 16:18:06,402 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:18:06,646 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:18:06,901 | INFO | Driver [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32/chromedriver.exe] found in cache
+2026-04-29 16:18:44,921 | INFO | ====== WebDriver manager ======
+2026-04-29 16:18:45,692 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:18:45,930 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:18:46,174 | INFO | Driver [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32/chromedriver.exe] found in cache

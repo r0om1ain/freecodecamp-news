@@ -1,31 +1,35 @@
 import pandas as pd
-from sqlalchemy import create_engine
-from config import PROCESSED_DIR, SQLITE_PATH
+from config import PROCESSED_DIR
 from utils import today
 
-def load_existing():
-    files = sorted(PROCESSED_DIR.glob("freecodecamp_articles_*.csv"))
-    if not files:
-        return pd.DataFrame()
-    return pd.concat([pd.read_csv(f) for f in files], ignore_index=True).drop_duplicates(subset=["url"])
+OUTPUT_COLUMNS = [
+    "title",
+    "url",
+    "publication_date",
+    "guid",
+    "source",
+    "author",
+    "content",
+    "tags",
+    "scraped_at",
+]
 
-def keep_new(df):
-    old = load_existing()
-    if old.empty or "url" not in old.columns:
-        return df
-    return df[~df["url"].isin(set(old["url"].dropna()))].reset_index(drop=True)
 
-def save_all(df):
-    d = today()
-    csv = PROCESSED_DIR / f"freecodecamp_articles_{d}.csv"
-    xlsx = PROCESSED_DIR / f"freecodecamp_articles_{d}.xlsx"
-    parquet = PROCESSED_DIR / f"freecodecamp_articles_{d}.parquet"
+def save_outputs(df):
+    if df.empty:
+        raise ValueError("Le DataFrame est vide.")
 
-    df.to_csv(csv, index=False, encoding="utf-8")
-    df.to_excel(xlsx, index=False)
-    df.to_parquet(parquet, index=False)
+    ordered = df.copy()
+    for col in OUTPUT_COLUMNS:
+        if col not in ordered.columns:
+            ordered[col] = None
 
-    engine = create_engine(f"sqlite:///{SQLITE_PATH}")
-    df.to_sql("articles", engine, if_exists="append", index=False)
+    ordered = ordered[OUTPUT_COLUMNS]
+    stamp = today()
+    csv_path = PROCESSED_DIR / f"freecodecamp_articles_{stamp}.csv"
+    xlsx_path = PROCESSED_DIR / f"freecodecamp_articles_{stamp}.xlsx"
 
-    return {"csv": csv, "excel": xlsx, "parquet": parquet, "sqlite": SQLITE_PATH}
+    ordered.to_csv(csv_path, index=False, encoding="utf-8")
+    ordered.to_excel(xlsx_path, index=False)
+
+    return {"csv": csv_path, "xlsx": xlsx_path}
