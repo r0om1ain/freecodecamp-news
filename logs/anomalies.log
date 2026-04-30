@@ -102,3 +102,7 @@ PermissionError: [Errno 13] Permission denied: 'C:\\Users\\nerua\\Documents\\cou
 2026-04-30 09:53:22,559 | INFO | Driver downloading response is 200
 2026-04-30 09:53:22,715 | INFO | Get LATEST chromedriver version for google-chrome
 2026-04-30 09:53:23,493 | INFO | Driver has been saved in cache [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117]
+2026-04-30 10:14:57,115 | INFO | ====== WebDriver manager ======
+2026-04-30 10:14:57,841 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-30 10:14:58,043 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-30 10:14:58,254 | INFO | Driver [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32/chromedriver.exe] found in cache
