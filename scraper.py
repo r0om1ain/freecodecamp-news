@@ -242,7 +242,7 @@ def scrape_article_with_selenium(driver, article):
         }
     except Exception as error:
         log_error(f"Article failed: {article.get('url')}", error)
-        return None
+        return None3
 
 
 def scrape_latest_articles(max_articles=MAX_ARTICLES):

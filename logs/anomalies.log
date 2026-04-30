@@ -92,3 +92,13 @@ PermissionError: [Errno 13] Permission denied: 'C:\\Users\\nerua\\Documents\\cou
 2026-04-29 17:08:35,489 | INFO | Get LATEST chromedriver version for google-chrome
 2026-04-29 17:08:35,829 | INFO | Get LATEST chromedriver version for google-chrome
 2026-04-29 17:08:36,135 | INFO | Driver [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32/chromedriver.exe] found in cache
+2026-04-30 09:53:18,378 | INFO | ====== WebDriver manager ======
+2026-04-30 09:53:19,389 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-30 09:53:20,111 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-30 09:53:20,721 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-30 09:53:22,008 | INFO | WebDriver version 147.0.7727.117 selected
+2026-04-30 09:53:22,015 | INFO | Modern chrome version https://storage.googleapis.com/chrome-for-testing-public/147.0.7727.117/win32/chromedriver-win32.zip
+2026-04-30 09:53:22,015 | INFO | About to download new driver from https://storage.googleapis.com/chrome-for-testing-public/147.0.7727.117/win32/chromedriver-win32.zip
+2026-04-30 09:53:22,559 | INFO | Driver downloading response is 200
+2026-04-30 09:53:22,715 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-30 09:53:23,493 | INFO | Driver has been saved in cache [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117]
