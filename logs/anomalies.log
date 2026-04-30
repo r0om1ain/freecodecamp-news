@@ -32,3 +32,63 @@
 2026-04-29 16:18:45,692 | INFO | Get LATEST chromedriver version for google-chrome
 2026-04-29 16:18:45,930 | INFO | Get LATEST chromedriver version for google-chrome
 2026-04-29 16:18:46,174 | INFO | Driver [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32/chromedriver.exe] found in cache
+2026-04-29 16:22:22,783 | INFO | Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-04-29 16:22:22,784 | INFO | Added job "run_pipeline" to job store "default"
+2026-04-29 16:22:22,784 | INFO | Scheduler started
+2026-04-29 16:25:49,884 | INFO | ====== WebDriver manager ======
+2026-04-29 16:25:50,679 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:25:50,890 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:25:51,121 | INFO | Driver [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32/chromedriver.exe] found in cache
+2026-04-29 16:27:40,612 | INFO | ====== WebDriver manager ======
+2026-04-29 16:27:41,413 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:27:41,628 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:27:41,854 | INFO | Driver [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32/chromedriver.exe] found in cache
+2026-04-29 16:28:18,655 | ERROR | Pipeline failed | [Errno 13] Permission denied: 'C:\\Users\\nerua\\Documents\\cours\\Web scraping\\freecodecamp-news\\data\\processed\\freecodecamp_articles_2026-04-29.csv'
+Traceback (most recent call last):
+  File "C:\Users\nerua\Documents\cours\Web scraping\freecodecamp-news\main.py", line 17, in run_pipeline
+    paths = save_outputs(df)
+  File "C:\Users\nerua\Documents\cours\Web scraping\freecodecamp-news\storage.py", line 32, in save_outputs
+    ordered.to_csv(csv_path, index=False, encoding="utf-8")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\nerua\Documents\cours\Web scraping\freecodecamp-news\.venv\Lib\site-packages\pandas\core\generic.py", line 3988, in to_csv
+    return DataFrameRenderer(formatter).to_csv(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        path_or_buf,
+        ^^^^^^^^^^^^
+    ...<14 lines>...
+        storage_options=storage_options,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\nerua\Documents\cours\Web scraping\freecodecamp-news\.venv\Lib\site-packages\pandas\io\formats\format.py", line 1025, in to_csv
+    csv_formatter.save()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\nerua\Documents\cours\Web scraping\freecodecamp-news\.venv\Lib\site-packages\pandas\io\formats\csvs.py", line 251, in save
+    with get_handle(
+         ~~~~~~~~~~^
+        self.filepath_or_buffer,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        storage_options=self.storage_options,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) as handles:
+    ^
+  File "C:\Users\nerua\Documents\cours\Web scraping\freecodecamp-news\.venv\Lib\site-packages\pandas\io\common.py", line 926, in get_handle
+    handle = open(
+        handle,
+    ...<3 lines>...
+        newline="",
+    )
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\nerua\\Documents\\cours\\Web scraping\\freecodecamp-news\\data\\processed\\freecodecamp_articles_2026-04-29.csv'
+2026-04-29 16:29:41,850 | INFO | ====== WebDriver manager ======
+2026-04-29 16:29:42,631 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:29:42,840 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:29:43,065 | INFO | Driver [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32/chromedriver.exe] found in cache
+2026-04-29 16:35:11,821 | INFO | ====== WebDriver manager ======
+2026-04-29 16:35:12,603 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:35:12,852 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 16:35:13,099 | INFO | Driver [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32/chromedriver.exe] found in cache
+2026-04-29 17:08:33,656 | INFO | ====== WebDriver manager ======
+2026-04-29 17:08:35,489 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 17:08:35,829 | INFO | Get LATEST chromedriver version for google-chrome
+2026-04-29 17:08:36,135 | INFO | Driver [C:\Users\nerua\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32/chromedriver.exe] found in cache
